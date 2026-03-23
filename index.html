@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedagogía del Conflicto | Óleo y Estrategia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@700;900&display=swap');
+
+        :root {
+            --gold-leaf: #d4af37;
+            --blood-wine: #880808;
+            --charcoal: #121212;
+            --parchment: #e8e2d2;
+            --oil-black: #050505;
+        }
+
+        body {
+            background-color: var(--oil-black);
+            color: var(--parchment);
+            font-family: 'Cormorant Garamond', serif;
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            overflow: hidden; 
+            height: 100vh;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel Decorative', serif;
+            letter-spacing: -1px;
+        }
+
+        .hero-canvas {
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.95)), 
+                        url('https://images.unsplash.com/photo-1586165368502-1bad197a6461?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .interaction-bar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(18, 18, 18, 0.9);
+            border: 1px solid var(--gold-leaf);
+            padding: 10px 30px;
+            display: flex;
+            gap: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .tool-btn {
+            color: var(--gold-leaf);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tool-btn:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .tool-btn i { font-size: 18px; }
+
+        .author-signature {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            text-align: right;
+            font-family: 'Montserrat', sans-serif;
+            z-index: 10;
+        }
+
+        .author-name {
+            color: var(--gold-leaf);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 12px;
+            font-weight: 900;
+            display: block;
+        }
+
+        .author-line {
+            height: 1px;
+            background: var(--gold-leaf);
+            width: 50px;
+            display: inline-block;
+            margin-top: 5px;
+            opacity: 0.5;
+        }
+
+        .window-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+        }
+
+        .window-content {
+            background: var(--charcoal);
+            border: 1px solid var(--gold-leaf);
+            width: 95%;
+            max-width: 1100px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 40px;
+            box-shadow: 0 0 60px rgba(136, 8, 8, 0.2);
+        }
+
+        .window-header {
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            font-size: 30px;
+            color: var(--blood-wine);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover { color: var(--gold-leaf); }
+
+        .critical-question {
+            background: rgba(136, 8, 8, 0.15);
+            border-left: 4px solid var(--blood-wine);
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .critical-question::before {
+            content: '¿?';
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-family: 'Cinzel Decorative';
+            font-size: 3rem;
+            opacity: 0.1;
+            color: var(--gold-leaf);
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            margin: 25px 0;
+            border: 2px solid var(--gold-leaf);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .title-stroke {
+            -webkit-text-stroke: 1px var(--gold-leaf);
+            color: transparent;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            line-height: 0.9;
+            text-transform: uppercase;
+            font-style: italic;
+            font-weight: 900;
+            margin-top: 100px; /* Desplazado hacia abajo */
+        }
+
+        .image-frame {
+            border: 4px double var(--gold-leaf);
+            background: #000;
+            aspect-ratio: 4/5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease;
+        }
+        
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            filter: sepia(0.3) contrast(1.1);
+            transition: opacity 0.4s ease;
+        }
+
+        .image-frame:hover img {
+            opacity: 1;
+            filter: sepia(0) contrast(1.2);
+        }
+
+        .frame-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+            padding: 20px 10px 10px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .sword-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .flash-anim { animation: flash-impact 0.15s ease-out; }
+        @keyframes flash-impact { 0% { opacity: 0.4; } 100% { opacity: 0; } }
+
+        .arsenal-item {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 25px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .arsenal-item:hover {
+            border-color: var(--gold-leaf);
+            background: rgba(136, 8, 8, 0.1);
+            transform: translateX(10px);
+        }
+
+        .section-text {
+            font-size: 1.15rem;
+            color: rgba(232, 226, 210, 0.9);
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+
+        .highlight-gold {
+            color: var(--gold-leaf);
+            font-weight: bold;
+        }
+
+        .manifiesto-lista {
+            list-style: none;
+            padding-left: 1.5rem;
+        }
+
+        .manifiesto-lista li {
+            position: relative;
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+
+        .manifiesto-lista li::before {
+            content: '⚔';
+            position: absolute;
+            left: 0;
+            color: var(--gold-leaf);
+            font-size: 0.8rem;
+        }
+
+        .biblio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .biblio-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-left: 2px solid var(--blood-wine);
+        }
+
+        .manifiesto-ejes {
+            border: 1px double var(--gold-leaf);
+            padding: 30px;
+            background: rgba(0,0,0,0.5);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="flash-effect" class="sword-flash"></div>
+
+    <div class="interaction-bar">
+        <button onclick="openWindow('win-genesis')" class="tool-btn">
+            <i class="fas fa-scroll"></i>
+            <span>Génesis</span>
+        </button>
+        <button onclick="openWindow('win-cuerpo')" class="tool-btn">
+            <i class="fas fa-user-ninja"></i>
+            <span>Voz del Cuerpo</span>
+        </button>
+        <button onclick="openWindow('win-agonismo')" class="tool-btn">
+            <i class="fas fa-bolt"></i>
+            <span>Agonismo</span>
+        </button>
+        <button onclick="openWindow('win-soporte')" class="tool-btn">
+            <i class="fas fa-palette"></i>
+            <span>Soporte</span>
+        </button>
+        <button onclick="openWindow('win-arsenal')" class="tool-btn">
+            <i class="fas fa-shield-alt"></i>
+            <span>Arsenal</span>
+        </button>
+        <div style="width: 1px; background: var(--gold-leaf); height: 30px; opacity: 0.3;"></div>
+        <button onclick="location.reload()" class="tool-btn">
+            <i class="fas fa-redo"></i>
+            <span>Reiniciar</span>
+        </button>
+    </div>
+
+    <header class="hero-canvas">
+        <div class="text-center px-6">
+            <h1 class="hero-title">
+                PEDAGOGÍA <br>
+                <span class="title-stroke">DEL CONFLICTO</span>
+            </h1>
+            <span class="block mt-4 text-gold-leaf uppercase tracking-[5px] text-sm font-bold">Insurrección Intelectual</span>
+            <div class="mt-12 flex justify-center gap-6">
+                <button onclick="openWindow('win-genesis')" class="px-8 py-3 bg-gold-leaf text-black font-black uppercase text-[10px] tracking-widest hover:scale-105 transition">Entrar al Devenir</button>
+            </div>
+        </div>
+
+        <div class="author-signature">
+            <span class="author-name">Felipe Roa</span>
+            <div class="author-line"></div>
+        </div>
+    </header>
+
+    <!-- I. GÉNESIS -->
+    <div id="win-genesis" class="window-overlay" onclick="closeWindow(event, 'win-genesis')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">I. Génesis del Devenir</h2>
+                <span class="close-btn" onclick="document.getElementById('win-genesis').style.display='none'">&times;</span>
+            </div>
+            <div class="space-y-6">
+                <p class="text-2xl italic font-serif text-parchment/90 border-l-4 border-blood-wine pl-4">
+                    "Pólemos es el padre y el rey de todas las cosas..." — <span class="highlight-gold">Heráclito</span>
+                </p>
+                
+                <div class="manifiesto-ejes">
+                    <h3 class="text-gold-leaf font-black uppercase text-center mb-6 tracking-widest">Manifiesto de la Intención</h3>
+                    <div class="section-text text-lg">
+                        <p class="mb-6">Esta plataforma emerge como una respuesta necesaria a la pasividad del aula contemporánea. Nuestra intención es subvertir el consenso complaciente mediante tres ejes de acción pedagógica:</p>
+                        
+                        <div class="grid gap-6">
+                            <div class="border-l-2 border-gold-leaf pl-4">
+                                <h4 class="highlight-gold uppercase text-sm mb-2">1. El Conflicto como Diálogo</h4>
+                                <p class="text-sm">Abrazamos los postulados de <span class="italic">Heráclito</span> para reconocer en el conflicto no una ruptura, sino una <strong>oportunidad de diálogo constructivo</strong>.</p>
+                            </div>
+                            
+                            <div class="border-l-2 border-gold-leaf pl-4">
+                                <h4 class="highlight-gold uppercase text-sm mb-2">2. El Cuerpo como Soporte</h4>
+                                <p class="text-sm">Reconocemos el <strong>cuerpo del docente</strong> como el principal configurador de sentido, a pesar de sus limitaciones sistémicas.</p>
+                            </div>
+                            
+                            <div class="border-l-2 border-gold-leaf pl-4">
+                                <h4 class="highlight-gold uppercase text-sm mb-2">3. Ética Agonista del Disenso</h4>
+                                <p class="text-sm">Implementamos una <strong>ética agonista</strong> que justifica el disenso como condición metodológica para la construcción de conocimiento.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="critical-question mt-8">
+                        <h4 class="text-gold-leaf font-black uppercase text-xs mb-2 tracking-widest">Interrogante de Combate</h4>
+                        <p class="text-lg italic">¿Es posible aprender algo verdaderamente nuevo en un espacio donde todos estamos de acuerdo, o la armonía absoluta es solo otra forma de silencio intelectual?</p>
+                    </div>
+                </div>
+
+                <div class="video-container mt-8">
+                    <iframe src="https://www.youtube.com/embed/Vkv5QIeq6Vg?rel=0" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- II. VOZ DEL CUERPO -->
+    <div id="win-cuerpo" class="window-overlay" onclick="closeWindow(event, 'win-cuerpo')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">II. La Voz del Cuerpo del Docente</h2>
+                <span class="close-btn" onclick="document.getElementById('win-cuerpo').style.display='none'">&times;</span>
+            </div>
+            
+            <div class="space-y-8">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="md:w-1/2">
+                        <p class="text-xl italic text-parchment/90 mb-4 font-bold">"El cuerpo es el primer territorio político en el aula."</p>
+                        <p class="section-text">
+                            El docente no es un ente incorpóreo. Su presencia física comunica jerarquías, aperturas o clausuras. La voz no solo emite conceptos, emite <span class="highlight-gold">frecuencias de poder</span>.
+                        </p>
+                        
+                        <div class="critical-question">
+                            <h4 class="text-gold-leaf font-black uppercase text-xs mb-2 tracking-widest">Interrogante de Combate</h4>
+                            <p class="text-lg italic">¿Cómo condiciona su propia libertad cuando su voz se limita a reproducir el manual institucional en lugar de encarnar la duda?</p>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 border-2 border-gold-leaf p-2 bg-black relative">
+                        <img src="https://lh3.googleusercontent.com/d/1IVIRdiy2Vr3lESZfAojsSaDLmfH6_uiR" alt="[Imagen del Cuerpo Docente]" class="grayscale opacity-80 hover:opacity-100 transition w-full h-auto">
+                        <div class="absolute bottom-4 right-4 bg-blood-wine/80 px-2 py-1 text-[10px] text-white uppercase font-bold tracking-widest">Territorio Encarnado</div>
+                    </div>
+                </div>
+
+                <div class="mt-12 pt-8 border-t border-gold-leaf/20">
+                    <h3 class="text-xl font-black text-gold-leaf uppercase mb-8 italic">Cartografía del Gesto</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="image-frame">
+                            <img src="https://lh3.googleusercontent.com/d/1t-I1B4FgG67uF5-YXeL1liUYSjBlIy2I" alt="[Imagen del Gesto de Mando]" onerror="this.src='https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=500&q=60'">
+                            <div class="frame-label"><span class="text-[10px] text-gold-leaf font-black uppercase tracking-widest">I. El Gesto de Mando</span></div>
+                        </div>
+                        <div class="image-frame">
+                            <img src="https://lh3.googleusercontent.com/d/1xVapQP-LhYm-TBbhop1WPhQMqCXEq6-a" alt="" onerror="this.src='https://images.unsplash.com/photo-1524178232363-1fb28f74b573?auto=format&fit=crop&w=500&q=60'">
+                            <div class="frame-label"><span class="text-[10px] text-gold-leaf font-black uppercase tracking-widest">II. La Inclinación</span></div>
+                        </div>
+                        <div class="image-frame">
+                            <img src="https://lh3.googleusercontent.com/d/1EPn2HwPdwe0JMdtj7H4TuvLGzUppyad3" alt="[Imagen del Desplazamiento]" onerror="this.src='https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=500&q=60'">
+                            <div class="frame-label"><span class="text-[10px] text-gold-leaf font-black uppercase tracking-widest">III. El Desplazamiento</span></div>
+                        </div>
+                        <div class="image-frame">
+                            <img src="https://lh3.googleusercontent.com/d/1UpYULEtAt6WaqpzoJBgUKZc6O6Cvfj7M" alt="" onerror="this.src='https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=500&q=60'">
+                            <div class="frame-label"><span class="text-[10px] text-gold-leaf font-black uppercase tracking-widest">IV. La Pausa</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- III. AGONISMO -->
+    <div id="win-agonismo" class="window-overlay" onclick="closeWindow(event, 'win-agonismo')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">III. El Agonismo en el Aula</h2>
+                <span class="close-btn" onclick="document.getElementById('win-agonismo').style.display='none'">&times;</span>
+            </div>
+            <div class="space-y-6">
+                <div class="critical-question">
+                    <h4 class="text-gold-leaf font-black uppercase text-xs mb-2 tracking-widest">Interrogante de Combate</h4>
+                    <p class="text-lg italic">¿En qué momento permitimos que el respeto se convierta en miedo a contradecir, transformando el aula en un monólogo de la autoridad?</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="border-l-4 border-blood-wine bg-black/30 p-6">
+                        <h4 class="text-gold-leaf uppercase font-black text-lg mb-4">
+                            <a href="https://www.teatro.es/++resource++plonetheme.teatro.images/multimedia/prog/005068/005068-01.jpg_pdf.pdf" target="_blank" class="hover:underline transition-all">La Tensión Dialéctica</a>
+                        </h4>
+                        <p class="section-text text-sm">No buscamos la paz de los cementerios donde nadie discrepa, sino el combate de ideas donde el pensamiento se afila.</p>
+                    </div>
+                    <div class="border-l-4 border-gold-leaf bg-black/30 p-6">
+                        <h4 class="text-gold-leaf uppercase font-black text-lg mb-4">
+                            <a href="https://drive.google.com/file/d/1pEKdr3jPDgZahnipxv-My9MOJzF5sh4d/view?usp=sharing" target="_blank" class="hover:underline transition-all">Desobediencia Epistémica</a>
+                        </h4>
+                        <p class="section-text text-sm">El aula es un ring donde la certeza muere para que nazca el conocimiento crítico.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IV. SOPORTE -->
+    <div id="win-soporte" class="window-overlay" onclick="closeWindow(event, 'win-soporte')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">IV. Soporte de Estrategias</h2>
+                <span class="close-btn" onclick="document.getElementById('win-soporte').style.display='none'">&times;</span>
+            </div>
+            
+            <div class="critical-question mb-8">
+                <h4 class="text-gold-leaf font-black uppercase text-xs mb-2 tracking-widest">Interrogante de Combate</h4>
+                <p class="text-lg italic">Si el conocimiento es una construcción social, ¿por qué seguimos evaluando la capacidad de repetir en lugar de la capacidad de cuestionar?</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="group p-6 border border-gold-leaf/20 bg-black/40 hover:border-gold-leaf transition-all duration-500">
+                    <img src="https://lh3.googleusercontent.com/d/1nGc1h473_RvxMWrNrvEE4cYrOcVQl19z" alt="" class="w-full h-48 object-cover grayscale mb-4">
+                    <h4 class="text-gold-leaf text-lg font-black uppercase mb-3">Debate Agónico</h4>
+                </div>
+                <div class="group p-6 border border-gold-leaf/20 bg-black/40 hover:border-gold-leaf transition-all duration-500">
+                    <img src="https://lh3.googleusercontent.com/d/1HBtiHJcR3Wc3f9OPzR98I--7QMENbnQd" alt="" class="w-full h-48 object-cover grayscale mb-4">
+                    <h4 class="text-gold-leaf text-lg font-black uppercase mb-3">Performance Crítica</h4>
+                </div>
+                <div class="group p-6 border border-gold-leaf/20 bg-black/40 hover:border-gold-leaf transition-all duration-500">
+                    <img src="https://lh3.googleusercontent.com/d/1gstET-BVWPAHRornt2AVcfvi8LQ2YGCK" alt="" class="w-full h-48 object-cover grayscale mb-4">
+                    <h4 class="text-gold-leaf text-lg font-black uppercase mb-3">Provocación Estética</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- V. ARSENAL -->
+    <div id="win-arsenal" class="window-overlay" onclick="closeWindow(event, 'win-arsenal')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">V. Arsenal de Recursos</h2>
+                <span class="close-btn" onclick="document.getElementById('win-arsenal').style.display='none'">&times;</span>
+            </div>
+            <div class="space-y-6">
+                
+                <div class="critical-question">
+                    <h4 class="text-gold-leaf font-black uppercase text-xs mb-2 tracking-widest">Interrogante de Combate</h4>
+                    <p class="text-lg italic">¿Qué herramienta de este arsenal se atrevería usted a usar mañana mismo para romper la inercia de su clase?</p>
+                </div>
+
+                <div class="arsenal-item">
+                    <h4 class="text-gold-leaf font-black uppercase text-xl mb-4"><i class="fas fa-book-open mr-3"></i> Manifiesto del Disenso</h4>
+                    <div class="section-text text-md mb-6">
+                        <ul class="manifiesto-lista mt-4">
+                            <li><strong>El conflicto es vinculante:</strong> No hay aprendizaje sin incomodidad.</li>
+                            <li><strong>Aceptación de la Alteridad:</strong> El oponente es un adversario necesario.</li>
+                            <li><strong>Suspensión de la Verdad Absoluta:</strong> Todo dogma debe ser martillado.</li>
+                            <li><strong>Ética del Cuidado Agónico:</strong> Colisión de conceptos, no anulación ontológica.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="arsenal-item">
+                    <h4 class="text-gold-leaf font-black uppercase text-xl mb-4"><i class="fas fa-video mr-3"></i> Videoteca de Combate</h4>
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/2xPeihw0fTs?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="mt-12 pt-8 border-t border-gold-leaf/20">
+                    <h3 class="text-xl font-black text-gold-leaf uppercase mb-6 italic">Cimientos Filosóficos</h3>
+                    <div class="biblio-grid">
+                        <div class="biblio-card">
+                            <h5 class="highlight-gold text-lg mb-2">
+                                <a href="https://www.mercaba.es/grecia/filosofia_de_heraclito.pdf" target="_blank" class="hover:underline decoration-blood-wine">Heráclito de Éfeso</a>
+                            </h5>
+                            <p class="text-sm mt-2">Fundamento de la <strong>unidad de los contrarios</strong>.</p>
+                        </div>
+                        <div class="biblio-card">
+                            <h5 class="highlight-gold text-lg mb-2">
+                                <a href="https://www.ivanillich.org.mx/Foucault-Castigar.pdf" target="_blank" class="hover:underline decoration-blood-wine">Michel Foucault</a>
+                            </h5>
+                            <p class="text-sm mt-2">Análisis de la <strong>relación saber-poder</strong>.</p>
+                        </div>
+                        <div class="biblio-card">
+                            <h5 class="highlight-gold text-lg mb-2">
+                                <a href="https://www.inep.org/images/2025/TXT/2014-Mouffe-Agonistica.pdf" target="_blank" class="hover:underline decoration-blood-wine">Chantal Mouffe</a>
+                            </h5>
+                            <p class="text-sm mt-2">Teoría del <strong>Agonismo</strong> democrático.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, decay, type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + decay);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + decay);
+        }
+
+        function triggerFlash() {
+            const f = document.getElementById('flash-effect');
+            f.classList.remove('flash-anim');
+            void f.offsetWidth;
+            f.classList.add('flash-anim');
+        }
+
+        function openWindow(id) {
+            const win = document.getElementById(id);
+            if (win) {
+                win.style.display = 'flex';
+                playSound(1000, 0.4, 'triangle');
+                triggerFlash();
+            }
+        }
+
+        function closeWindow(e, id) {
+            if (e.target.id === id) {
+                document.getElementById(id).style.display = 'none';
+                playSound(400, 0.2, 'sine');
+            }
+        }
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => playSound(600, 0.1, 'sine'));
+        });
+    </script>
+</body>
+</html>
